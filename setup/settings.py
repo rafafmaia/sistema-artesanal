@@ -19,11 +19,12 @@ def csv_setting(name, default):
 
 ALLOWED_HOSTS = csv_setting(
     "ALLOWED_HOSTS",
-    "localhost,127.0.0.1,.replit.dev,.replit.app",
+    "localhost,127.0.0.1,.replit.dev,.replit.app,rafamaia2.pythonanywhere.com",
 )
+
 CSRF_TRUSTED_ORIGINS = csv_setting(
     "CSRF_TRUSTED_ORIGINS",
-    "https://*.replit.dev,https://*.replit.app",
+    "https://*.replit.dev,https://*.replit.app,https://rafamaia2.pythonanywhere.com",
 )
 
 INSTALLED_APPS = [
