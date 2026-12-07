@@ -1,0 +1,34 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f2e9">
+  <title>{% if page_title %}{{ page_title }} · {% endif %}Sistema Artesanal</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'assets/img/marca.svg' %}">
+  <link rel="stylesheet" href="{% static 'assets/css/app.css' %}">
+</head>
+<body>
+  {% if request.user.is_authenticated %}
+  <div class="app-shell">
+    {% include "partials/sidebar/sidebar.html" %}
+    <main class="main-content">
+      {% include "partials/page_header.html" %}
+  {% else %}
+    <main class="auth-layout">
+  {% endif %}
+
+  {% include "partials/messages.html" %}
+  {% block content %}{% endblock %}
+
+  {% if request.user.is_authenticated %}
+      {% include "partials/sidebar/mobile_note.html" %}
+    </main>
+    {% include "partials/sidebar/bottom_nav.html" %}
+  </div>
+  {% else %}
+    </main>
+  {% endif %}
+</body>
+</html>

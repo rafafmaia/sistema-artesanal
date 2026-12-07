@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% load formatacao static %}
+{% block content %}
+<div class="pricing-stack">
+  <section class="card">
+    <div class="card-heading">
+      <div><h2>Parâmetros deste cálculo</h2><p>Ajustes feitos aqui valem somente para esta precificação.</p></div>
+    </div>
+    <div class="pricing-alerts">
+      {% if not products_exist %}
+        <div class="alert alert-info"><span>Cadastre um produto antes de fazer uma precificação.</span> <a class="text-link" href="{% url 'product-create' %}">Cadastrar produto →</a></div>
+      {% elif selected_product and not can_calculate %}
+        <div class="alert alert-info"><span>Este produto ainda não tem materiais cadastrados.</span> <a class="text-link" href="{% url 'product-edit' selected_product.pk %}">Completar produto →</a></div>
+      {% endif %}
+      {% if not has_hourly_rate %}
+        <div class="alert alert-info"><span>O valor da minha hora ainda não foi configurado.</span> <a class="text-link" href="{% url 'settings' %}">Configurar valor da minha hora →</a></div>
+      {% endif %}
+    </div>
+    <form method="post" class="pricing-form" id="pricing-form">
+      {% csrf_token %}
+      {% include "partials/form_errors.html" %}
+      <div class="pricing-fields">
+        <div class="field">
+          <label for="{{ form.produto.id_for_label }}">Produto</label>{{ form.produto }}
+          {% for error in form.produto.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+        <div class="field">
+          <label for="{{ form.tempo_producao.id_for_label }}">Tempo (h)</label>{{ form.tempo_producao }}
+          <div class="parameter-default" data-default-note>
+            valor padrão: {% if selected_product %}{{ selected_product.tempo_producao|number_br }} h{% else %}não configurado{% endif %}
+            <button type="button" data-restore>↺ restaurar</button>
+          </div>
+          {% for error in form.tempo_producao.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+        <div class="field">
+          <label for="{{ form.valor_hora.id_for_label }}">Valor da minha hora (R$)</label>
+          <div class="input-wrap">{{ form.valor_hora }}<span>R$</span></div>
+          <div class="parameter-default" data-default-note>valor padrão: {% if config.valor_hora %}{{ config.valor_hora|brl }}{% else %}não configurado{% endif %}<button type="button" data-restore>↺ restaurar</button></div>
+          {% for error in form.valor_hora.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+        <div class="field">
+          <label for="{{ form.margem_percentual.id_for_label }}">Margem (% do preço de venda)</label>
+          <div class="input-wrap">{{ form.margem_percentual }}<span>%</span></div>
+          <div class="parameter-default" data-default-note>valor padrão: {{ config.margem_padrao|percent_br }} <button type="button" data-restore>↺ restaurar</button></div>
+          {% for error in form.margem_percentual.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+        <div class="field">
+          <label for="{{ form.comissao_percentual.id_for_label }}">Comissão/imposto (%)</label>
+          <div class="input-wrap">{{ form.comissao_percentual }}<span>%</span></div>
+          <div class="parameter-default" data-default-note>valor padrão: {{ config.comissao_imposto|percent_br }} <button type="button" data-restore>↺ restaurar</button></div>
+          {% for error in form.comissao_percentual.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+        <button class="button button-primary calculate-button" type="submit" name="action" value="calculate" {% if not products_exist %}disabled{% endif %}>✳ Calcular</button>
+      </div>
+      <input type="hidden" name="calculation_token" id="calculation-token" value="{{ calculation_token|default:'' }}">
+      {% if saved %}
+        <div class="save-row">
+          <span class="message message-success" role="status">Precificação salva no histórico.</span>
+        </div>
+      {% endif %}
+    </form>
+  </section>
+
+  <div class="summary-grid">
+    <section class="price-hero">
+      <span>◇ &nbsp;Preço sugerido</span>
+      <p>Valor recomendado para venda desta peça</p>
+      <strong>{% if result %}{{ result.preco_sugerido|brl }}{% else %}—{% endif %}</strong>
+      <small>Um preço que inclui cada parte do seu fazer</small>
+    </section>
+    <section class="card cost-hero">
+      <span>Custo unitário</span>
+      <p>Matéria-prima + mão de obra + custo indireto</p>
+      <strong>{% if result %}{{ result.custo_unitario|brl }}{% else %}—{% endif %}</strong>
+      <small>Seu custo para produzir uma peça</small>
+    </section>
+  </div>
+
+  <section class="card composition">
+    <div class="card-heading"><div><h2>Composição do preço</h2><p>Cada parte do valor sugerido, em reais e em percentual.</p></div></div>
+    {% if portions %}
+      <div class="composition-total">Total: <strong>{{ result.preco_sugerido|brl }}</strong><span>·</span><strong>100%</strong></div>
+      <div class="composition-chart">
+        <div class="pie-chart" role="img" aria-label="{% for part in portions %}{{ part.label }}: {{ part.amount|brl }} ({{ part.percent|percent_br }}){% if not forloop.last %}, {% endif %}{% endfor %}" style="--pie-gradient:{{ composition_gradient }}"></div>
+        <div class="portion-grid pie-legend">
+          {% for part in portions %}
+            <div class="portion portion-{{ part.key }}" style="--portion-tone:{{ part.tone }};--portion-color:{{ part.color }}">
+              <span class="portion-label"><i></i>{{ part.label }}</span>
+              <strong>{{ part.amount|brl }}</strong>
+              <small>{{ part.percent|percent_br }} do preço</small>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% else %}
+      <div class="pricing-placeholder"><div></div><p>Confira os parâmetros e toque em Calcular.</p></div>
+    {% endif %}
+  </section>
+
+  {% if result and items %}
+    <section class="card">
+      <div class="card-heading"><div><h2>Materiais deste cálculo</h2><p>Estes itens serão guardados no histórico se você salvar.</p></div></div>
+      <div class="table-wrap">
+        <table class="data-table items-table">
+          <thead><tr><th>Material</th><th>Unidade</th><th class="num">Quantidade</th><th class="num">Custo unitário</th><th class="num">Subtotal</th></tr></thead>
+          <tbody>
+            {% for item in items %}
+              <tr>
+                <td class="mobile-name">{{ item.material_nome }}</td>
+                <td data-label="Unidade">{{ item.unidade }}</td>
+                <td data-label="Quantidade" class="num">{{ item.quantidade|number_br }}</td>
+                <td data-label="Custo unitário" class="num">{{ item.custo_unitario|brl }}</td>
+                <td data-label="Subtotal" class="num">{{ item.subtotal|brl }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+          <tfoot><tr><td colspan="4">Matéria-prima</td><td class="num">{{ result.custo_material|brl }}</td></tr></tfoot>
+        </table>
+      </div>
+    </section>
+  {% endif %}
+
+  {% if result %}
+    <section class="labor-highlight">
+      <span class="labor-mark">◷</span>
+      <div><strong>Mão de obra em destaque</strong><p>Mão de obra: {{ result.tempo_producao|number_br }} h × {{ result.valor_hora|brl }} = {{ result.custo_mao_de_obra|brl }}</p></div>
+      <b>{{ portions.1.percent|percent_br }}<small>do preço</small></b>
+    </section>
+  {% endif %}
+</div>
+<script>
+  window.pricingDefaults = {
+    tempo_producao: "{{ selected_product.tempo_producao|default:'' }}",
+    valor_hora: "{{ config.valor_hora|default:'' }}",
+    margem_percentual: "{{ config.margem_padrao|default:'' }}",
+    comissao_percentual: "{{ config.comissao_imposto|default:'' }}"
+  };
+  window.productDefaults = {
+    {% for option in form.fields.produto.queryset %}
+      "{{ option.pk }}": "{{ option.tempo_producao }}"{% if not forloop.last %},{% endif %}
+    {% endfor %}
+  };
+</script>
+<script src="{% static 'assets/js/pricing_form.js' %}" defer></script>
+{% endblock %}

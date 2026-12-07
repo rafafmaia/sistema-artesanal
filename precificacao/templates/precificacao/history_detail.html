@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load formatacao %}
+{% block content %}
+<div class="detail-stack">
+  <section class="card detail-title-card">
+    <div><p class="page-kicker">REGISTRO IMUTÁVEL</p><h2>{{ record.produto_nome }}</h2></div>
+    <span class="detail-date">◷ {{ record.data|date:"d/m/Y" }}</span>
+  </section>
+  <section class="card">
+    <div class="card-heading"><div><h2>Parâmetros usados naquele dia</h2><p>Referências registradas junto com esta precificação.</p></div></div>
+    <div class="detail-parameters">
+      <div><span>Tempo</span><strong>{{ record.tempo_producao|number_br }} h</strong></div>
+      <div><span>Valor da minha hora</span><strong>{{ record.valor_hora|brl }}</strong></div>
+      <div><span>Margem</span><strong>{{ record.margem_percentual|percent_br }}</strong></div>
+      <div><span>Comissão/imposto</span><strong>{{ record.comissao_percentual|percent_br }}</strong></div>
+    </div>
+  </section>
+  <section class="card">
+    <div class="card-heading"><div><h2>Materiais usados naquele dia</h2><p>Quantidades e custos copiados no momento do cálculo.</p></div></div>
+    {% if items %}
+      <div class="table-wrap">
+        <table class="data-table items-table">
+          <thead><tr><th>Material</th><th>Unidade</th><th class="num">Quantidade</th><th class="num">Custo unitário</th><th class="num">Subtotal</th></tr></thead>
+          <tbody>
+            {% for item in items %}
+              <tr>
+                <td class="mobile-name">{{ item.material_nome }}</td>
+                <td data-label="Unidade">{{ item.unidade }}</td>
+                <td data-label="Quantidade" class="num">{{ item.quantidade|number_br }}</td>
+                <td data-label="Custo unitário" class="num">{{ item.custo_unitario|brl }}</td>
+                <td data-label="Subtotal" class="num">{{ item.subtotal|brl }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+          <tfoot><tr><td colspan="4">Matéria-prima</td><td class="num">{{ record.custo_material|brl }}</td></tr></tfoot>
+        </table>
+      </div>
+    {% else %}
+      <p class="muted-note">Este registro não guardou o detalhe por material; apenas o total de matéria-prima ({{ record.custo_material|brl }}).</p>
+    {% endif %}
+  </section>
+  <section class="card composition">
+    <div class="card-heading"><div><h2>Composição do preço</h2><p>Valores e percentuais preservados no momento do cálculo.</p></div></div>
+    <div class="composition-chart">
+      <div class="pie-chart" role="img" aria-label="{% for part in portions %}{{ part.label }}: {{ part.amount|brl }} ({{ part.percent|percent_br }}){% if not forloop.last %}, {% endif %}{% endfor %}" style="--pie-gradient:{{ composition_gradient }}"></div>
+      <div class="portion-grid detail-portions pie-legend">
+        {% for part in portions %}
+          <div class="portion portion-{{ part.key }}" style="--portion-tone:{{ part.tone }};--portion-color:{{ part.color }}">
+            <span class="portion-label"><i></i>{{ part.label }}</span>
+            <strong>{{ part.amount|brl }}</strong>
+            <small>{{ part.percent|percent_br }} do preço</small>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="detail-cost-total"><span>Custo unitário</span><strong>{{ record.custo_unitario|brl }}</strong></div>
+  </section>
+  <section class="labor-highlight">
+    <span class="labor-mark">◷</span>
+    <div><strong>Mão de obra em destaque</strong><p>Mão de obra: {{ record.tempo_producao|number_br }} h × {{ record.valor_hora|brl }} = {{ record.custo_mao_de_obra|brl }}</p></div>
+    <b>{{ portions.1.percent|percent_br }}<small>do preço</small></b>
+  </section>
+  <section class="detail-price">
+    <div><strong>Preço sugerido</strong><small>Valor registrado para esta peça</small></div>
+    <b>{{ record.preco_sugerido|brl }}</b>
+  </section>
+  <div class="alert alert-info">Valores do momento do cálculo; não mudam se materiais ou configurações forem alterados.</div>
+  <a class="button button-secondary detail-back" href="{% url 'history' %}">← Voltar ao Histórico</a>
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card confirm-card">
+  <div class="confirm-mark" aria-hidden="true">{% if blocked %}·{% else %}×{% endif %}</div>
+  <p class="page-kicker">CONFIRMAR EXCLUSÃO · {{ object_type|upper }}</p>
+  <h2>{% if blocked %}Este material ainda está em uso{% else %}Excluir “{{ object_name }}”?{% endif %}</h2>
+  {% if blocked %}
+    <p>Remova o material das fichas abaixo antes de excluí-lo:</p>
+    <ul class="affected-list">{% for product in affected_products %}<li>{{ product.nome }}</li>{% endfor %}</ul>
+    <a class="button button-secondary" href="{{ cancel_url }}">Voltar</a>
+  {% else %}
+    {% if object_type == "produto" %}
+      <p>O produto será removido da sua lista. <strong>As precificações já salvas no histórico serão preservadas.</strong></p>
+    {% else %}
+      <p>Este material será removido do seu cadastro.</p>
+    {% endif %}
+    <div class="actions">
+      <form method="post" action="{{ confirm_url }}">{% csrf_token %}<button class="button button-danger" type="submit">Confirmar exclusão</button></form>
+      <a class="button button-quiet" href="{{ cancel_url }}">Cancelar</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

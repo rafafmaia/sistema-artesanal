@@ -1,0 +1,7 @@
+<nav class="bottom-nav" aria-label="Navegação principal">
+      <a class="{% if active == 'materials' %}is-active{% endif %}" href="{% url 'materials' %}"><span>◈</span>Materiais</a>
+      <a class="{% if active == 'products' %}is-active{% endif %}" href="{% url 'products' %}"><span>▧</span>Produtos</a>
+      <a class="{% if active == 'pricing' %}is-active{% endif %}" href="{% url 'pricing' %}"><span>◇</span>Precificar</a>
+      <a class="{% if active == 'history' %}is-active{% endif %}" href="{% url 'history' %}"><span>◷</span>Histórico</a>
+      <a class="{% if active == 'settings' %}is-active{% endif %}" href="{% url 'settings' %}"><span>⚙</span>Config.</a>
+    </nav>

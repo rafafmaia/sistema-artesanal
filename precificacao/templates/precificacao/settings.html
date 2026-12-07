@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load formatacao %}
+{% block content %}
+<div class="content-grid settings-grid">
+  <section class="card">
+    <div class="card-heading"><div><h2>Parâmetros padrão</h2><p>Referências para começar cada nova precificação.</p></div></div>
+    <form method="post" class="form-stack">
+      {% csrf_token %}
+      {% include "partials/form_errors.html" %}
+      <div class="field">
+        <label for="{{ form.valor_hora.id_for_label }}">Valor da minha hora (R$)</label>
+        <div class="input-wrap">{{ form.valor_hora }}<span>R$</span></div>
+        <p class="field-hint">O valor do seu trabalho por hora.</p>
+        {% for error in form.valor_hora.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+      </div>
+      <div class="field">
+        <label for="{{ form.margem_padrao.id_for_label }}">Margem padrão (% do preço de venda)</label>
+        <div class="input-wrap">{{ form.margem_padrao }}<span>%</span></div>
+        <p class="field-hint">A margem é uma parte do preço de venda, não do custo.</p>
+        {% for error in form.margem_padrao.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+      </div>
+      <div class="field">
+        <label for="{{ form.comissao_imposto.id_for_label }}">Comissão/imposto (%)</label>
+        <div class="input-wrap">{{ form.comissao_imposto }}<span>%</span></div>
+        {% for error in form.comissao_imposto.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+      </div>
+      <div class="field">
+        <label for="{{ form.custos_indiretos_mensais.id_for_label }}">Custos indiretos mensais (R$) <span class="optional">(opcional)</span></label>
+        <div class="input-wrap">{{ form.custos_indiretos_mensais }}<span>R$</span></div>
+        {% for error in form.custos_indiretos_mensais.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+      </div>
+      <div class="field">
+        <label for="{{ form.capacidade_mensal.id_for_label }}">Peças que consigo produzir no mês <span class="optional">(opcional)</span></label>
+        {{ form.capacidade_mensal }}
+        <p class="field-hint">Usada para dividir os custos indiretos entre as peças.</p>
+        {% for error in form.capacidade_mensal.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+      </div>
+      <div class="actions"><button class="button button-primary" type="submit">Salvar configurações</button></div>
+    </form>
+  </section>
+  <aside class="card indirect-card">
+    <span class="page-kicker">CUSTO POR PEÇA</span>
+    <h2>Custo indireto aplicado</h2>
+    <p>Custos mensais divididos pela sua capacidade de produção.</p>
+    <strong>{{ indirect_per_piece|brl }}</strong>
+    <div class="aside-rule"></div>
+    <p class="field-hint">Se os custos ou a capacidade estiverem vazios, o valor aplicado será R$ 0,00.</p>
+  </aside>
+</div>
+{% endblock %}

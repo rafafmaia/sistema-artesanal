@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="auth-card">
+  <div class="auth-mark" aria-hidden="true">✳</div>
+  <p class="page-kicker">BEM-VINDA, ARTESÃ(O)</p>
+  <h1>Entre no seu espaço</h1>
+  <p class="auth-intro">Acesse seus materiais, produtos e cálculos salvos.</p>
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    {% include "partials/form_errors.html" %}
+    <div class="field">
+      <label for="{{ form.username.id_for_label }}">Usuário</label>
+      {{ form.username }}
+      {% for error in form.username.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+    </div>
+    <div class="field">
+      <label for="{{ form.password.id_for_label }}">Senha</label>
+      {{ form.password }}
+      {% for error in form.password.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+    </div>
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="button button-primary button-wide" type="submit">Entrar</button>
+  </form>
+  <p class="auth-switch">Ainda não tem conta? <a href="{% url 'signup' %}">Criar cadastro</a></p>
+</section>
+{% endblock %}

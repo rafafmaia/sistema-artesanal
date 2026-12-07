@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="auth-card">
+  <div class="auth-mark" aria-hidden="true">✳</div>
+  <p class="page-kicker">SEU ESPAÇO DE PRODUÇÃO</p>
+  <h1>Crie sua conta</h1>
+  <p class="auth-intro">Seus materiais e precificações ficam separados dos de outras pessoas.</p>
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    {% include "partials/form_errors.html" %}
+    {% for field in form %}
+      <div class="field">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}<div class="field-hint">{{ field.help_text|safe }}</div>{% endif %}
+        {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+      </div>
+    {% endfor %}
+    <button class="button button-primary button-wide" type="submit">Criar conta</button>
+  </form>
+  <p class="auth-switch">Já tem conta? <a href="{% url 'login' %}">Entrar</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,15 @@
+<aside class="sidebar">
+  <a class="brand" href="{% url 'materials' %}">
+    <span class="brand-mark" aria-hidden="true">✳</span>
+    <span class="brand-kicker">SISTEMA ARTESANAL</span>
+    <span class="brand-name">Precificar com clareza</span>
+    <span class="brand-sub">Sistema de Apoio à Precificação de Produtos Artesanais</span>
+  </a>
+  <nav class="main-nav" aria-label="Navegação principal">
+    <a class="{% if active == 'materials' %}is-active{% endif %}" href="{% url 'materials' %}"><span class="nav-icon">◈</span>Materiais</a>
+    <a class="{% if active == 'products' %}is-active{% endif %}" href="{% url 'products' %}"><span class="nav-icon">▧</span>Produtos</a>
+    <a class="{% if active == 'pricing' %}is-active{% endif %}" href="{% url 'pricing' %}"><span class="nav-icon">◇</span>Precificar</a>
+    <a class="{% if active == 'history' %}is-active{% endif %}" href="{% url 'history' %}"><span class="nav-icon">◷</span>Histórico</a>
+    <a class="{% if active == 'settings' %}is-active{% endif %}" href="{% url 'settings' %}"><span class="nav-icon">⚙</span>Configurações</a>
+  </nav>
+</aside>

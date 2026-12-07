@@ -1,0 +1,15 @@
+<div class="topline">
+        <div class="breadcrumb"><span>Painel</span><span aria-hidden="true">›</span><strong>{{ page_title|default:"Materiais" }}</strong></div>
+        <div class="account">
+          <span class="account-avatar" aria-hidden="true">{{ request.user.username|first|upper }}</span>
+          <span>{{ request.user.username }}</span>
+          <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="text-action" type="submit">Sair</button></form>
+        </div>
+      </div>
+      <header class="page-heading">
+        <div>
+          <p class="page-kicker">{{ page_kicker|default:"CADASTRO · 01" }}</p>
+          <h1>{{ page_title|default:"Cadastro de materiais" }}</h1>
+          <p class="page-subtitle">{{ page_subtitle|default:"Organize os custos de compra que você usa em cada peça." }}</p>
+        </div>
+      </header>

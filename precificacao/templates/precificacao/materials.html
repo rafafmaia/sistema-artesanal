@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load formatacao %}
+{% block content %}
+<div class="content-grid two-column">
+  <section class="card">
+    <div class="card-heading">
+      <div>
+        <h2>{% if editing %}Editar material{% else %}Novo material{% endif %}</h2>
+        <p>Informe o custo de compra na unidade selecionada.</p>
+      </div>
+    </div>
+    <form method="post" class="form-stack">
+      {% csrf_token %}
+      {% include "partials/form_errors.html" %}
+      <div class="field">
+        <label for="{{ form.nome.id_for_label }}">Nome</label>{{ form.nome }}
+        {% for error in form.nome.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+      </div>
+      <div class="field">
+        <label for="{{ form.unidade_medida.id_for_label }}">Unidade de medida</label>{{ form.unidade_medida }}
+        {% for error in form.unidade_medida.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+      </div>
+      <div class="field">
+        <label for="{{ form.custo_unitario.id_for_label }}">Custo unitário (R$)</label>
+        <div class="input-wrap">{{ form.custo_unitario }}<span>R$</span></div>
+        {% for error in form.custo_unitario.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+      </div>
+      <div class="actions">
+        <button class="button button-primary" type="submit">{% if editing %}Salvar alterações{% else %}Salvar material{% endif %}</button>
+        {% if editing %}<a class="button button-quiet" href="{% url 'materials' %}">Cancelar</a>{% endif %}
+      </div>
+    </form>
+  </section>
+  <section class="card">
+    <div class="card-heading">
+      <div><h2>Materiais cadastrados</h2><p>Custos por unidade de compra</p></div>
+      <span class="count">{{ materials|length }} materiais</span>
+    </div>
+    {% if materials %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Nome</th><th>Unidade</th><th class="numeric">Custo</th><th class="right">Ações</th></tr></thead>
+          <tbody>
+          {% for material in materials %}
+            <tr>
+              <td class="mobile-name">{{ material.nome }}</td>
+              <td data-label="Unidade">{{ material.get_unidade_medida_display }}</td>
+              <td data-label="Custo" class="numeric">{{ material.custo_unitario|brl }}</td>
+              <td data-label="Ações" class="mobile-actions">
+                <div class="row-actions">
+                  <a class="row-action" href="{% url 'materials' %}?editar={{ material.pk }}">Editar</a>
+                  <a class="row-action danger-link" href="{% url 'material-delete' material.pk %}">Excluir</a>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state"><strong>Nenhum material ainda.</strong>Cadastre o primeiro usando o formulário.</div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

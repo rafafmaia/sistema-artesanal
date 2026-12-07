@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load formatacao %}
+{% block content %}
+<div class="content-grid">
+  <section class="card">
+    <div class="card-heading"><div><h2>Buscar por produto</h2><p>Encontre cálculos salvos pelo nome da peça.</p></div></div>
+    <form method="get" class="history-search">
+      <div class="field search-field">
+        <label for="history-query">Produto</label>
+        <input class="control" id="history-query" name="q" value="{{ query }}" placeholder="Ex.: Amigurumi Coelhinho">
+      </div>
+      <button class="button button-primary" type="submit">⌕ Buscar</button>
+    </form>
+  </section>
+  <section class="card">
+    <div class="card-heading">
+      <div><h2>Precificações salvas</h2><p>Abra uma linha para consultar o registro imutável.</p></div>
+      <span class="count">{{ records|length }} registro{{ records|length|pluralize:"s" }}</span>
+    </div>
+    {% if records %}
+      <div class="table-wrap">
+        <table class="data-table history-table">
+          <thead><tr><th>Data</th><th>Produto</th><th class="numeric">Custo unitário</th><th class="numeric">Preço sugerido</th></tr></thead>
+          <tbody>
+            {% for record in records %}
+              <tr class="clickable-row" tabindex="0" data-href="{% url 'history-detail' record.pk %}" aria-label="Abrir precificação de {{ record.produto_nome }}, {{ record.data|date:'d/m/Y' }}">
+                <td data-label="Data">◷ {{ record.data|date:"d/m/Y" }}</td>
+                <td data-label="Produto" class="mobile-name">{{ record.produto_nome }}</td>
+                <td data-label="Custo unitário" class="numeric">{{ record.custo_unitario|brl }}</td>
+                <td data-label="Preço sugerido" class="numeric history-price">{{ record.preco_sugerido|brl }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% elif query %}
+      <div class="empty-state"><strong>Nenhum resultado encontrado</strong>Tente buscar por outro nome de produto.</div>
+    {% elif not has_any_records %}
+      <div class="empty-state"><strong>Você ainda não salvou nenhuma precificação</strong>Quando salvar um cálculo, ele aparecerá aqui.</div>
+    {% endif %}
+  </section>
+</div>
+<script>
+  document.querySelectorAll(".clickable-row").forEach((row) => {
+    const open = () => { window.location.href = row.dataset.href; };
+    row.addEventListener("click", open);
+    row.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") { event.preventDefault(); open(); }
+    });
+  });
+</script>
+{% endblock %}
